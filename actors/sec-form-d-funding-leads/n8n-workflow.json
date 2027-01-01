@@ -57,17 +57,6 @@
       "notes": "Add a Header Auth credential: Name = Authorization, Value = Bearer <YOUR_APIFY_TOKEN>"
     },
     {
-      "parameters": {},
-      "id": "a1b2c3d4-0003-4000-8000-000000000003",
-      "name": "Split filings",
-      "type": "n8n-nodes-base.splitOut",
-      "typeVersion": 1,
-      "position": [
-        480,
-        0
-      ]
-    },
-    {
       "parameters": {
         "assignments": {
           "assignments": [
@@ -140,7 +129,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        720,
+        480,
         0
       ]
     }
@@ -158,17 +147,6 @@
       ]
     },
     "Run SEC Form D Funding Leads": {
-      "main": [
-        [
-          {
-            "node": "Split filings",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Split filings": {
       "main": [
         [
           {

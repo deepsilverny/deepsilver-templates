@@ -36,7 +36,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"maxCompanies\": 10,\n  \"maxJobs\": 100,\n  \"maxJobsPerCompany\": 10,\n  \"includeJobDescription\": false\n}",
+        "jsonBody": "{\n  \"maxCompanies\": 50,\n  \"maxJobs\": 200,\n  \"maxJobsPerCompany\": 20,\n  \"includeJobDescription\": false,\n  \"onlyNewSinceLastRun\": true\n}",
         "options": {
           "timeout": 300000
         }
@@ -49,7 +49,7 @@
         240,
         0
       ],
-      "notes": "Add authentication: Header Auth, Name = Authorization, Value = Bearer <YOUR_APIFY_TOKEN>. Optional filters: atsPlatforms, keywords, locations, companies, domains, outputMode, onlyNewSinceLastRun."
+      "notes": "Add authentication: Header Auth, Name = Authorization, Value = Bearer <YOUR_APIFY_TOKEN>. onlyNewSinceLastRun is enabled by default so daily runs emit newly posted jobs. Optional filters: atsPlatforms, keywords, locations, companies, domains, outputMode."
     },
     {
       "parameters": {
