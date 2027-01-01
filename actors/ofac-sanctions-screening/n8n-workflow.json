@@ -1,0 +1,209 @@
+{
+  "name": "OFAC & EU Sanctions Screening - deepsilver",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b8f0c0de-0001-4000-8000-000000000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b8f0c0de-0002-4000-8000-000000000001",
+              "name": "companyName",
+              "value": "Rosneft",
+              "type": "string"
+            },
+            {
+              "id": "b8f0c0de-0002-4000-8000-000000000002",
+              "name": "companyName",
+              "value": "Apple Inc.",
+              "type": "string"
+            },
+            {
+              "id": "b8f0c0de-0002-4000-8000-000000000003",
+              "name": "companyName",
+              "value": "Vladimir Putin",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b8f0c0de-0002-4000-8000-000000000000",
+      "name": "Sample Names",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "b8f0c0de-0003-4000-8000-000000000003",
+      "name": "Collect Names",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepsilver~ofac-sanctions-screening/run-sync-get-dataset-items?timeout=300",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ names: $json.data.map(i => i.companyName), minMatchScore: 80, lists: ['OFAC', 'EU'] }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "b8f0c0de-0004-4000-8000-000000000004",
+      "name": "Screen Names (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "notes": "Create a Header Auth credential: Name = Authorization, Value = Bearer <YOUR_APIFY_TOKEN>"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "b8f0c0de-0006-4000-8000-000000000006",
+              "leftValue": "={{ $json.matched }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b8f0c0de-0006-4000-8000-000000000000",
+      "name": "Possible Match?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b8f0c0de-0007-4000-8000-000000000007",
+      "name": "Review Possible Matches",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b8f0c0de-0008-4000-8000-000000000008",
+      "name": "Clear Names",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Sample Names",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Names": {
+      "main": [
+        [
+          {
+            "node": "Collect Names",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Names": {
+      "main": [
+        [
+          {
+            "node": "Screen Names (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Screen Names (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Possible Match?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Possible Match?": {
+      "main": [
+        [
+          {
+            "node": "Review Possible Matches",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Clear Names",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

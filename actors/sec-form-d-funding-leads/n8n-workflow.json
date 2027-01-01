@@ -1,0 +1,190 @@
+{
+  "name": "SEC Form D Funding Leads (Apify) - weekly funded startups",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Every Monday 8 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepsilver~sec-form-d-funding-leads/run-sync-get-dataset-items?clean=true&format=json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"daysBack\": 7,\n  \"maxFilings\": 100,\n  \"excludePooledFunds\": true,\n  \"minAmountSold\": 100000\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Run SEC Form D Funding Leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "notes": "Add a Header Auth credential: Name = Authorization, Value = Bearer <YOUR_APIFY_TOKEN>"
+    },
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Split filings",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "company",
+              "value": "={{ $json.companyName }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "amountSoldUsd",
+              "value": "={{ $json.totalAmountSold }}",
+              "type": "number"
+            },
+            {
+              "id": "f3",
+              "name": "offeringUsd",
+              "value": "={{ $json.totalOfferingAmount }}",
+              "type": "number"
+            },
+            {
+              "id": "f4",
+              "name": "industry",
+              "value": "={{ $json.industryGroup }}",
+              "type": "string"
+            },
+            {
+              "id": "f5",
+              "name": "city",
+              "value": "={{ $json.city }}",
+              "type": "string"
+            },
+            {
+              "id": "f6",
+              "name": "state",
+              "value": "={{ $json.state }}",
+              "type": "string"
+            },
+            {
+              "id": "f7",
+              "name": "phone",
+              "value": "={{ $json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "f8",
+              "name": "executives",
+              "value": "={{ $json.executiveTitles }}",
+              "type": "string"
+            },
+            {
+              "id": "f9",
+              "name": "filingDate",
+              "value": "={{ $json.filingDate }}",
+              "type": "string"
+            },
+            {
+              "id": "f10",
+              "name": "secFilingUrl",
+              "value": "={{ $json.filingUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Map lead fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday 8 AM": {
+      "main": [
+        [
+          {
+            "node": "Run SEC Form D Funding Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run SEC Form D Funding Leads": {
+      "main": [
+        [
+          {
+            "node": "Split filings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split filings": {
+      "main": [
+        [
+          {
+            "node": "Map lead fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
