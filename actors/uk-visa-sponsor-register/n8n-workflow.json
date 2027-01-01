@@ -1,0 +1,99 @@
+{
+  "name": "UK Visa Sponsor Register - deepsilver",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepsilver~uk-visa-sponsor-register/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"deltaMode\": true,\n  \"maxItems\": 0\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Run UK Visa Sponsor Register",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "notes": "Add authentication: Header Auth, Name = Authorization, Value = Bearer <YOUR_APIFY_TOKEN>. For a plain filtered list use: { \"routes\": [\"Skilled Worker\"], \"cities\": [\"London\"], \"maxItems\": 50 }"
+    },
+    {
+      "parameters": {
+        "jsCode": "// The Actor returns a JSON array of sponsor records. Output one n8n item per sponsor.\nconst out = [];\nfor (const item of $input.all()) {\n  const data = Array.isArray(item.json) ? item.json : (Array.isArray(item.json.data) ? item.json.data : [item.json]);\n  for (const rec of data) out.push({ json: rec });\n}\nreturn out;"
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "One Item per Sponsor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Run UK Visa Sponsor Register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run UK Visa Sponsor Register": {
+      "main": [
+        [
+          {
+            "node": "One Item per Sponsor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

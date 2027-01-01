@@ -1,0 +1,99 @@
+{
+  "name": "ATS Hiring Signals - deepsilver",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "d4e5f6a7-0001-4000-8000-000000000001",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepsilver~ats-hiring-signals/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"maxCompanies\": 10,\n  \"maxJobs\": 100,\n  \"maxJobsPerCompany\": 10,\n  \"includeJobDescription\": false\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "d4e5f6a7-0002-4000-8000-000000000002",
+      "name": "Run ATS Hiring Signals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "notes": "Add authentication: Header Auth, Name = Authorization, Value = Bearer <YOUR_APIFY_TOKEN>. Optional filters: atsPlatforms, keywords, locations, companies, domains, outputMode, onlyNewSinceLastRun."
+    },
+    {
+      "parameters": {
+        "jsCode": "// The Actor returns a JSON array of job and company-signal records. Output one n8n item per row.\nconst out = [];\nfor (const item of $input.all()) {\n  const data = Array.isArray(item.json) ? item.json : (Array.isArray(item.json.data) ? item.json.data : [item.json]);\n  for (const rec of data) out.push({ json: rec });\n}\nreturn out;"
+      },
+      "id": "d4e5f6a7-0003-4000-8000-000000000003",
+      "name": "One Item per Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Run ATS Hiring Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run ATS Hiring Signals": {
+      "main": [
+        [
+          {
+            "node": "One Item per Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

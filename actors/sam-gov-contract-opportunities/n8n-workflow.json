@@ -1,0 +1,99 @@
+{
+  "name": "SAM.gov Contract Opportunities - deepsilver",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "b2c3d4e5-0001-4000-8000-000000000001",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepsilver~sam-gov-contract-opportunities/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"naicsCodes\": [\"541511\", \"541512\"],\n  \"setAsides\": [\"SBA\"],\n  \"noticeTypes\": [\"Solicitation\", \"Combined Synopsis/Solicitation\", \"Sources Sought\", \"Presolicitation\"],\n  \"postedDaysBack\": 1,\n  \"activeOnly\": true,\n  \"maxItems\": 0\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "b2c3d4e5-0002-4000-8000-000000000002",
+      "name": "Run SAM.gov Contract Opportunities",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "notes": "Add authentication: Header Auth, Name = Authorization, Value = Bearer <YOUR_APIFY_TOKEN>. Change the filters to your NAICS codes, keywords, agencies or states."
+    },
+    {
+      "parameters": {
+        "jsCode": "// The Actor returns a JSON array of opportunities. Output one n8n item per opportunity.\nconst out = [];\nfor (const item of $input.all()) {\n  const data = Array.isArray(item.json) ? item.json : (Array.isArray(item.json.data) ? item.json.data : [item.json]);\n  for (const rec of data) out.push({ json: rec });\n}\nreturn out;"
+      },
+      "id": "b2c3d4e5-0003-4000-8000-000000000003",
+      "name": "One Item per Opportunity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Run SAM.gov Contract Opportunities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run SAM.gov Contract Opportunities": {
+      "main": [
+        [
+          {
+            "node": "One Item per Opportunity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
